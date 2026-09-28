@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  // The backend address comes from VITE_API_URL (set on the host, e.g. Netlify). Local default below.
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
 });
 
 api.interceptors.request.use((config) => {
