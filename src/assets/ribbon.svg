@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-labelledby="t">
+  <title id="t">A purple awareness ribbon</title>
+  <circle cx="120" cy="100" r="92" fill="#efe4f8"/>
+  <!-- ribbon tails (behind the loop) -->
+  <path d="M120 112 L82 176 L104 172 L114 184 L128 128 Z" fill="#4a1d72"/>
+  <path d="M120 112 L158 176 L136 172 L126 184 L112 128 Z" fill="#6b2fa0"/>
+  <!-- ribbon loop -->
+  <path d="M120 112 C84 84 74 44 100 30 C116 22 120 40 120 52 C120 40 124 22 140 30 C166 44 156 84 120 112 Z"
+        fill="none" stroke="#6b2fa0" stroke-width="16" stroke-linejoin="round"/>
+</svg>

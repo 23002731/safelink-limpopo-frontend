@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from './api';
+import AuthPage from './AuthPage';
 
 function Register({ onRegister, switchToLogin }) {
   const [form, setForm] = useState({ username: '', email: '', password: '' });
@@ -20,25 +21,33 @@ function Register({ onRegister, switchToLogin }) {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '100px auto', padding: 20, border: '1px solid #ccc', borderRadius: 8 }}>
-      <h2>Register for SafeLink Limpopo</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <AuthPage title="Register">
+      {error && <p className="error" role="alert">{error}</p>}
       <form onSubmit={handleSubmit}>
-        <input placeholder="Username" value={form.username}
-          onChange={e => setForm({ ...form, username: e.target.value })}
-          style={{ display: 'block', width: '100%', marginBottom: 10, padding: 8 }} />
-        <input placeholder="Email" value={form.email}
-          onChange={e => setForm({ ...form, email: e.target.value })}
-          style={{ display: 'block', width: '100%', marginBottom: 10, padding: 8 }} />
-        <input type="password" placeholder="Password (min 8 chars)" value={form.password}
-          onChange={e => setForm({ ...form, password: e.target.value })}
-          style={{ display: 'block', width: '100%', marginBottom: 10, padding: 8 }} />
-        <button type="submit" style={{ width: '100%', padding: 10 }}>Register</button>
+        <div className="field">
+          <label htmlFor="reg-username">Username</label>
+          <span className="hint">3 to 50 characters</span>
+          <input id="reg-username" autoComplete="username" value={form.username}
+            onChange={e => setForm({ ...form, username: e.target.value })} />
+        </div>
+        <div className="field">
+          <label htmlFor="reg-email">Email address</label>
+          <input id="reg-email" type="email" autoComplete="email" value={form.email}
+            onChange={e => setForm({ ...form, email: e.target.value })} />
+        </div>
+        <div className="field">
+          <label htmlFor="reg-password">Password</label>
+          <span className="hint">At least 8 characters</span>
+          <input id="reg-password" type="password" autoComplete="new-password" value={form.password}
+            onChange={e => setForm({ ...form, password: e.target.value })} />
+        </div>
+        <button type="submit" className="btn-block">Register</button>
       </form>
-      <p style={{ marginTop: 10 }}>
-        Already have an account? <a href="#" onClick={switchToLogin}>Login here</a>
+      <p style={{ marginTop: 12, marginBottom: 0 }}>
+        Already have an account?
+        <button type="button" className="link-button" onClick={switchToLogin}>Log in here</button>
       </p>
-    </div>
+    </AuthPage>
   );
 }
 

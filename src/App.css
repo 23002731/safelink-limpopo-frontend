@@ -1,184 +1,278 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* ------------------------------------------------------------------
+   Layout and components. Colours come from the variables in index.css.
+------------------------------------------------------------------- */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+/* ---------- Page shell: [ main area ] + [ footer ] ----------
+   The shell fills the screen. The footer takes only the height it needs and
+   the main area gets what is left, so the map is automatically shorter by the
+   footer height and nothing overlaps the map controls or attribution. */
+.shell {
+  height: 100vh;
+  height: 100dvh;           /* dvh = correct height on phones with moving address bars */
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
+}
+.shell-main {
+  flex: 1;
+  min-height: 0;            /* lets the main area shrink instead of pushing the footer out */
+  position: relative;
+}
+.shell-scroll,              /* login / register: scrolls if the content is tall */
+.shell-fill {               /* map page: fills the space exactly */
+  position: absolute;
+  inset: 0;
+}
+.shell-scroll { overflow-y: auto; padding-bottom: 90px; /* room for the Emergency Help button */ }
 
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+/* ---------- Emergency Help button ----------
+   Sits inside the main area, bottom-left, so it is always just above the footer.
+   (Leaflet's zoom control and attribution are bottom-right.) */
+.emergency-btn {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1100;            /* above the map, below pop-up windows */
+  min-height: 52px;
+  font-size: 1.05rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+/* ---------- Footer ---------- */
+.footer {
+  background: var(--purple);
+  color: var(--white);
+  padding: 6px 12px;
 }
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
+.footer ul {
   list-style: none;
+  margin: 0;
   padding: 0;
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
+  flex-wrap: wrap;          /* wraps neatly on phones */
+  justify-content: center;
+  gap: 0 18px;
+}
+.footer a {
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.footer a strong { text-decoration: underline; margin-left: 6px; }
 
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
+/* On phones: a neat 2 x 2 grid, name above number, so the footer stays slim */
+@media (max-width: 600px) {
+  .footer ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .footer li { text-align: center; }
+  .footer a {
+    flex-direction: column;
     justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.8rem;
+    line-height: 1.2;
   }
+  .footer a strong { margin-left: 0; font-size: 1.05rem; }
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+/* ---------- Map page top bar ---------- */
+.map-page { position: relative; height: 100%; }
+.topbar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  max-width: calc(100% - 20px);
+  background: var(--card);
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
 }
+.topbar h2 { margin: 0; font-size: 1.25rem; }
+.topbar .who { font-size: 0.95rem; }
 
-.ticks {
-  position: relative;
+/* ---------- Pop-up windows (report forms, missing persons) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 2000;
+}
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
   width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-form {
+  border: 2px solid var(--purple-border);
+  background: var(--purple-soft);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.case-card {
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+/* ---------- Login / Register page ---------- */
+.auth-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+.auth-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.auth-hero img { width: 130px; height: auto; flex-shrink: 0; }
+.auth-hero .caption { font-size: 1.15rem; color: var(--purple-dark); font-weight: 600; margin: 0; }
+.auth-card {
+  background: var(--card);
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+}
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+/* Purple "Stop gender-based violence" banner */
+.gbv-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--purple);
+  color: var(--white);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+.gbv-banner img { width: 110px; height: auto; flex-shrink: 0; background: var(--white); border-radius: 50%; }
+.gbv-banner h2 { color: var(--white); margin-bottom: 4px; }
+.gbv-banner p { margin: 0; }
+
+/* About section */
+.about {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.about h3 { margin-top: 16px; }
+.about ul, .about ol { margin: 0 0 12px; padding-left: 24px; }
+.about li { margin-bottom: 6px; }
+.about .warning {
+  font-weight: 700;
+  background: #fdecea;
+  border-left: 6px solid var(--red);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 16px 0 0;
+}
+
+/* ---------- Safety Hub (full-screen) ---------- */
+.hub {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;            /* above everything, including pop-up windows */
+  background: var(--bg);
+  overflow-y: auto;
+}
+.hub-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+  border-bottom: 2px solid var(--purple-border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hub-header h2 { margin: 0; }
+.hub-body { max-width: 900px; margin: 0 auto; padding: 16px; }
+.hub-section { margin-bottom: 32px; }
+.hub-section.gbv {
+  background: var(--purple-soft);
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* Big tap-to-call buttons */
+.call-list { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .call-list { grid-template-columns: 1fr 1fr; } }
+.call {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border: 2px solid var(--purple);
+  background: var(--white);
+  color: var(--text);
+  text-decoration: none;
+}
+.call:hover { background: var(--purple-soft); }
+.call .call-name { font-weight: 600; }
+.call .call-number { font-size: 1.5rem; font-weight: 800; color: var(--purple-dark); }
+.call .call-note { font-size: 0.9rem; color: var(--text-muted); }
+/* The two most important calls are red and bigger */
+.call.urgent { background: var(--red); border-color: var(--red); color: var(--white); min-height: 88px; }
+.call.urgent:hover { background: var(--red-dark); }
+.call.urgent .call-number { color: var(--white); font-size: 2rem; }
+.call.urgent .call-note { color: var(--white); }
+.extra-help {
+  background: var(--white);
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin-top: 10px;
+}
+.extra-help p { margin: 0; }
+
+/* GBV awareness cards */
+.cards { display: grid; gap: 14px; grid-template-columns: 1fr; margin-bottom: 20px; }
+@media (min-width: 640px) { .cards { grid-template-columns: 1fr 1fr; } }
+.card {
+  background: var(--white);
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.card img { display: block; width: 100%; height: 170px; object-fit: contain; background: var(--purple-soft); }
+.card .card-text { padding: 12px 16px 16px; }
+.card h3 { margin-bottom: 4px; }
+.card p { margin: 0; }
+
+/* Safety tips */
+.tips { padding-left: 24px; }
+.tips li { margin-bottom: 8px; }
+.hub-warning {
+  font-weight: 700;
+  background: #fdecea;
+  border-left: 6px solid var(--red);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
 }

@@ -1,111 +1,142 @@
+/* ------------------------------------------------------------------
+   SafeLink Limpopo - theme and base styles.
+   ALL colours live here, in CSS variables. Change a colour once and
+   the whole app changes. (The SVG pictures in src/assets use the same
+   purple values, because an <img> cannot read CSS variables.)
+------------------------------------------------------------------- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* Purple = gender-based violence (GBV) awareness colour */
+  --purple: #6b2fa0;        /* main accent (white text on it is high contrast) */
+  --purple-dark: #4a1d72;   /* hover, headings */
+  --purple-soft: #f1e9f9;   /* light purple panels */
+  --purple-border: #c9b2e0; /* borders on purple panels */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* Green = the Limpopo map outline */
+  --green: #0a7d4f;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
+  /* Red = emergency only */
+  --red: #b3261e;
+  --red-dark: #8c1d18;
+
+  /* Text and backgrounds */
+  --text: #1f1a24;          /* almost black, high contrast */
+  --text-muted: #4d4557;    /* still easy to read on white */
+  --bg: #faf7fc;
+  --card: #ffffff;
+  --border: #b9aec6;
+  --white: #ffffff;
+
+  /* Sizes */
+  --radius: 12px;
+  --tap-size: 48px;         /* minimum size of buttons and links (easy to tap) */
+
+  font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 18px;          /* large, readable text */
+  line-height: 1.5;
   color: var(--text);
   background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+@media (max-width: 600px) {
+  :root { font-size: 17px; }
 }
+
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
+  background: var(--bg);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+h1, h2, h3 { line-height: 1.25; margin: 0 0 8px; color: var(--purple-dark); }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 12px; }
+
+a { color: var(--purple); }
+
+/* A clear outline when using the keyboard */
+:focus-visible {
+  outline: 3px solid var(--purple-dark);
+  outline-offset: 2px;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
+/* ---------- Buttons ---------- */
+button, .btn {
+  font: inherit;
+  font-weight: 600;
+  min-height: var(--tap-size);
+  padding: 8px 18px;
+  border-radius: var(--radius);
+  border: 2px solid var(--purple);
+  background: var(--purple);
+  color: var(--white);
+  cursor: pointer;
+  text-decoration: none;
   display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  align-items: center;
+  justify-content: center;
 }
+button:hover, .btn:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Quieter button (Cancel, Close, Logout) */
+.btn-light {
+  background: var(--white);
+  color: var(--purple-dark);
+}
+.btn-light:hover { background: var(--purple-soft); color: var(--purple-dark); }
+
+/* Red button - emergencies only */
+.btn-red { background: var(--red); border-color: var(--red); }
+.btn-red:hover { background: var(--red-dark); border-color: var(--red-dark); }
+
+.btn-block { width: 100%; }
+
+/* A button that looks like a link (for "Register here") */
+.link-button {
+  background: none;
+  border: none;
+  color: var(--purple);
+  text-decoration: underline;
+  padding: 0 4px;
+  min-height: var(--tap-size);
+}
+.link-button:hover { background: none; color: var(--purple-dark); }
+
+/* ---------- Forms: every input has a visible label ---------- */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.field .hint {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  width: 100%;
+  min-height: var(--tap-size);
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+textarea { min-height: 110px; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--purple); }
+
+.error {
+  color: var(--red-dark);
+  background: #fdecea;
+  border: 2px solid var(--red);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-weight: 600;
 }

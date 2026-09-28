@@ -37,44 +37,55 @@ function MissingPersons({ onClose }) {
   };
 
   return (
-    <div style={{
-      position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000
-    }}>
-      <div style={{ background: 'white', padding: 20, borderRadius: 8, width: 500, maxHeight: '80vh', overflowY: 'auto' }}>
-        <h2>Missing Persons</h2>
-        <button onClick={() => setShowForm(!showForm)} style={{ marginBottom: 15 }}>
-          {showForm ? 'Cancel' : '+ Report Missing Person'}
+    <div className="modal-backdrop">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="missing-title">
+        <h2 id="missing-title">Missing persons</h2>
+        <button className={showForm ? 'btn-light' : ''} onClick={() => setShowForm(!showForm)} style={{ marginBottom: 15 }}>
+          {showForm ? 'Cancel' : '+ Report a missing person'}
         </button>
 
         {showForm && (
-          <form onSubmit={handleSubmit} style={{ marginBottom: 20, border: '1px solid #ddd', padding: 15, borderRadius: 5 }}>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            <input placeholder="Full Name" value={form.fullName}
-              onChange={e => setForm({ ...form, fullName: e.target.value })}
-              style={{ display: 'block', width: '100%', marginBottom: 8, padding: 8 }} />
-            <input placeholder="Age" value={form.age}
-              onChange={e => setForm({ ...form, age: e.target.value })}
-              style={{ display: 'block', width: '100%', marginBottom: 8, padding: 8 }} />
-            <textarea placeholder="Description" value={form.description}
-              onChange={e => setForm({ ...form, description: e.target.value })}
-              style={{ display: 'block', width: '100%', marginBottom: 8, padding: 8 }} />
-            <input placeholder="Last Seen Latitude" value={form.lastSeenLatitude}
-              onChange={e => setForm({ ...form, lastSeenLatitude: e.target.value })}
-              style={{ display: 'block', width: '100%', marginBottom: 8, padding: 8 }} />
-            <input placeholder="Last Seen Longitude" value={form.lastSeenLongitude}
-              onChange={e => setForm({ ...form, lastSeenLongitude: e.target.value })}
-              style={{ display: 'block', width: '100%', marginBottom: 8, padding: 8 }} />
-            <input type="datetime-local" value={form.lastSeenDateTime}
-              onChange={e => setForm({ ...form, lastSeenDateTime: e.target.value })}
-              style={{ display: 'block', width: '100%', marginBottom: 8, padding: 8 }} />
-            <button type="submit" style={{ width: '100%', padding: 10 }}>Submit</button>
+          <form onSubmit={handleSubmit} className="modal-form">
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="field">
+              <label htmlFor="mp-name">Full name</label>
+              <input id="mp-name" value={form.fullName}
+                onChange={e => setForm({ ...form, fullName: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="mp-age">Age</label>
+              <span className="hint">If you know it</span>
+              <input id="mp-age" inputMode="numeric" value={form.age}
+                onChange={e => setForm({ ...form, age: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="mp-description">Description</label>
+              <span className="hint">Clothing, height, anything that helps</span>
+              <textarea id="mp-description" value={form.description}
+                onChange={e => setForm({ ...form, description: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="mp-lat">Last seen latitude</label>
+              <input id="mp-lat" inputMode="decimal" value={form.lastSeenLatitude}
+                onChange={e => setForm({ ...form, lastSeenLatitude: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="mp-lng">Last seen longitude</label>
+              <input id="mp-lng" inputMode="decimal" value={form.lastSeenLongitude}
+                onChange={e => setForm({ ...form, lastSeenLongitude: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="mp-when">Last seen (date and time)</label>
+              <input id="mp-when" type="datetime-local" value={form.lastSeenDateTime}
+                onChange={e => setForm({ ...form, lastSeenDateTime: e.target.value })} />
+            </div>
+            <button type="submit" className="btn-block">Submit</button>
           </form>
         )}
 
         <div>
           {cases.map(c => (
-            <div key={c.id} style={{ border: '1px solid #eee', padding: 10, marginBottom: 8, borderRadius: 5 }}>
+            <div key={c.id} className="case-card">
               <strong>{c.fullName}</strong> {c.age && `(${c.age})`} — <em>{c.status}</em>
               <p style={{ margin: '5px 0' }}>{c.description}</p>
               <small>Last seen: {c.lastSeenDateTime}</small>
@@ -82,7 +93,7 @@ function MissingPersons({ onClose }) {
           ))}
         </div>
 
-        <button onClick={onClose} style={{ width: '100%', padding: 10, marginTop: 15 }}>Close</button>
+        <button className="btn-light btn-block" onClick={onClose} style={{ marginTop: 15 }}>Close</button>
       </div>
     </div>
   );

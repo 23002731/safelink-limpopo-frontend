@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-labelledby="t">
+  <title id="t">Three people standing together</title>
+  <circle cx="120" cy="100" r="92" fill="#efe4f8"/>
+  <!-- left person -->
+  <path d="M40 190 C40 152 56 134 76 134 C96 134 112 152 112 190 Z" fill="#0a7d4f"/>
+  <circle cx="76" cy="108" r="20" fill="#c68b59"/>
+  <path d="M56 106 C54 82 98 82 96 106 C90 96 62 96 56 106 Z" fill="#3a2418"/>
+  <!-- right person -->
+  <path d="M128 190 C128 152 144 134 164 134 C184 134 200 152 200 190 Z" fill="#4a1d72"/>
+  <circle cx="164" cy="108" r="20" fill="#f1c9a5"/>
+  <path d="M144 108 C144 84 184 84 184 108 C176 98 152 98 144 108 Z" fill="#6b3a1f"/>
+  <!-- middle person (in front) -->
+  <path d="M84 196 C84 148 102 126 120 126 C138 126 156 148 156 196 Z" fill="#6b2fa0"/>
+  <circle cx="120" cy="98" r="22" fill="#7a4a2e"/>
+  <path d="M97 96 C95 70 145 70 143 96 C135 84 105 84 97 96 Z" fill="#2b1b12"/>
+  <!-- linked arms -->
+  <path d="M98 152 C108 160 132 160 142 152" fill="none" stroke="#b48ad9" stroke-width="8" stroke-linecap="round"/>
+</svg>

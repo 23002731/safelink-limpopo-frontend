@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from './api';
+import AuthPage from './AuthPage';
 
 function Login({ onLogin, switchToRegister }) {
   const [form, setForm] = useState({ username: '', password: '' });
@@ -20,22 +21,26 @@ function Login({ onLogin, switchToRegister }) {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '100px auto', padding: 20, border: '1px solid #ccc', borderRadius: 8 }}>
-      <h2>Login to SafeLink Limpopo</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <AuthPage title="Log in">
+      {error && <p className="error" role="alert">{error}</p>}
       <form onSubmit={handleSubmit}>
-        <input placeholder="Username" value={form.username}
-          onChange={e => setForm({ ...form, username: e.target.value })}
-          style={{ display: 'block', width: '100%', marginBottom: 10, padding: 8 }} />
-        <input type="password" placeholder="Password" value={form.password}
-          onChange={e => setForm({ ...form, password: e.target.value })}
-          style={{ display: 'block', width: '100%', marginBottom: 10, padding: 8 }} />
-        <button type="submit" style={{ width: '100%', padding: 10 }}>Login</button>
+        <div className="field">
+          <label htmlFor="login-username">Username</label>
+          <input id="login-username" autoComplete="username" value={form.username}
+            onChange={e => setForm({ ...form, username: e.target.value })} />
+        </div>
+        <div className="field">
+          <label htmlFor="login-password">Password</label>
+          <input id="login-password" type="password" autoComplete="current-password" value={form.password}
+            onChange={e => setForm({ ...form, password: e.target.value })} />
+        </div>
+        <button type="submit" className="btn-block">Log in</button>
       </form>
-      <p style={{ marginTop: 10 }}>
-        No account? <a href="#" onClick={switchToRegister}>Register here</a>
+      <p style={{ marginTop: 12, marginBottom: 0 }}>
+        No account yet?
+        <button type="button" className="link-button" onClick={switchToRegister}>Register here</button>
       </p>
-    </div>
+    </AuthPage>
   );
 }
 
