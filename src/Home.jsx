@@ -66,6 +66,10 @@ function Home({ user }) {
         <li><ActionCard to="/contacts" icon="users" title="Trusted contacts" hint="Who we tell when you press SOS" /></li>
         <li><ActionCard to="/my-reports" icon="list" title="My reports" hint="See where your reports are" /></li>
         <li><ActionCard to="/statistics" icon="chart" title="Statistics" hint="What the community reported" /></li>
+        {/* These cards are only shown to the people who may use them (the server checks it too) */}
+        {isModerator && <li><ActionCard to="/moderator" icon="alert" title="Moderator dashboard" hint="Review new reports" /></li>}
+        {user.role === 'ADMIN' && <li><ActionCard to="/admin/users" icon="users" title="Users and roles" hint="Roles and accounts" /></li>}
+        {user.role === 'ADMIN' && <li><ActionCard to="/admin/audit" icon="list" title="Audit log" hint="Who did what, and when" /></li>}
       </ul>
 
       <p className="danger-line">

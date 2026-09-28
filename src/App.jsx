@@ -15,6 +15,10 @@ import SafetyHub from './SafetyHub';
 import Statistics from './Statistics';
 import MyReports from './MyReports';
 import CasePage from './CasePage';
+import ModeratorDashboard from './ModeratorDashboard';
+import AdminUsers from './AdminUsers';
+import AuditLog from './AuditLog';
+import { canModerate, isAdmin } from './statusText';
 import Shell from './Shell';
 import './App.css';
 
@@ -78,6 +82,12 @@ function App() {
               <Route path="/incidents/:id" element={<CasePage kind="incident" user={user} />} />
               <Route path="/my-reports" element={<MyReports />} />
               <Route path="/contacts" element={<TrustedContacts />} />
+
+              {/* Only for moderators / administrators. Everybody else is sent Home by the "*" route below.
+                  (This only hides the pages: the server refuses the requests of anyone else as well.) */}
+              {canModerate(user) && <Route path="/moderator" element={<ModeratorDashboard />} />}
+              {isAdmin(user) && <Route path="/admin/users" element={<AdminUsers />} />}
+              {isAdmin(user) && <Route path="/admin/audit" element={<AuditLog />} />}
             </>
           ) : (
             <>

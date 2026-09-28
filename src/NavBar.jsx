@@ -8,9 +8,10 @@ const quickExit = () => window.location.replace('https://www.google.com');
 
 // The top bar on every page.
 //   Logged in:  Home, Report, Missing persons, My reports, Trusted contacts, Statistics, Safety Hub, Logout
+//   Moderators also get "Moderator"; administrators also get "Users" and "Audit log"
 //   Logged out: only the Safety Hub and Statistics (both are public; the emergency numbers must work before login)
 // On phones the links are hidden behind a "Menu" button. "Quick exit" is always visible.
-function NavBar({ loggedIn, onLogout }) {
+function NavBar({ loggedIn, role, onLogout }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -32,6 +33,10 @@ function NavBar({ loggedIn, onLogout }) {
           {loggedIn && item('/contacts', 'Trusted contacts')}
           {item('/statistics', 'Statistics')}
           {item('/safety-hub', 'Safety Hub')}
+          {/* Moderators and administrators see the dashboard; only administrators see the last two */}
+          {loggedIn && (role === 'MODERATOR' || role === 'ADMIN') && item('/moderator', 'Moderator')}
+          {loggedIn && role === 'ADMIN' && item('/admin/users', 'Users')}
+          {loggedIn && role === 'ADMIN' && item('/admin/audit', 'Audit log')}
           {loggedIn && (
             <li><button type="button" className="nav-logout btn-light" onClick={() => { close(); onLogout(); }}>Logout</button></li>
           )}

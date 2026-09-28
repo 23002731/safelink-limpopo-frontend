@@ -17,7 +17,7 @@ function Shell({ user, onLogout }) {
 
   return (
     <div className="shell">
-      <NavBar loggedIn={!!user} onLogout={onLogout} />
+      <NavBar loggedIn={!!user} role={user?.role} onLogout={onLogout} />
       <div className="shell-main">
         <main className="shell-scroll" ref={mainRef}>
           <Outlet />

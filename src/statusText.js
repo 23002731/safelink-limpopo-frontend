@@ -39,3 +39,23 @@ export function justSaved(location, key) {
   const state = location.state;
   return state?.[key] && Date.now() - state.at < 15000 ? state[key] : null;
 }
+
+// Roles, as shown to an administrator
+export const ROLE_TEXT = {
+  COMMUNITY_MEMBER: 'Community member',
+  MODERATOR: 'Moderator',
+  ADMIN: 'Administrator',
+};
+
+// The audit log actions in plain words
+export const AUDIT_ACTION_TEXT = {
+  STATUS_CHANGED: 'Status changed',
+  OUTCOME_SET: 'Outcome set',
+  ASSIGNED: 'Incident assigned',
+  ROLE_CHANGED: 'Role changed',
+  USER_DEACTIVATED: 'Account deactivated',
+  USER_REACTIVATED: 'Account reactivated',
+  SOS_SENT: 'SOS sent',
+};
+
+export const isAdmin = (user) => user?.role === 'ADMIN';

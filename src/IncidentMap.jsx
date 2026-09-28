@@ -43,7 +43,7 @@ function IncidentMap({ incidents, isModerator, onChanged }) {
                     onClick={() =>
                       api.patch(`/incidents/${incident.id}/status`, null, { params: { status: 'VERIFIED' } })
                         .then(onChanged)
-                        .catch(() => alert('Could not verify incident'))
+                        .catch(err => alert(err.response?.data?.error || 'Could not verify incident'))
                     }
                   >
                     Verify
