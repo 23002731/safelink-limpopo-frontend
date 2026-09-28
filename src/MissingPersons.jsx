@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import api from './api';
 import Page from './Page';
 
@@ -17,22 +17,38 @@ function MissingPersons() {
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
+  const location = useLocation();
 
+  // The report page sends us here with the case it just saved ({newCase, at}).
+  // We show "Report saved" only for a few seconds after that, so a page refresh later does not show it again.
+  const [saved] = useState(() => {
+    const state = location.state;
+    return state?.newCase && Date.now() - state.at < 15000 ? state.newCase : null;
+  });
+
+  // Load the list EVERY time the page is opened. location.key is new on every visit (also when the
+  // "Missing persons" link is clicked again while already on this page), so the list is never stale.
   useEffect(() => {
+    let stale = false;   // ignore an answer that arrives after we have already asked again
     api.get('/missing-persons')
-      .then(res => setCases(res.data))
-      .catch(() => setLoadError('Could not load the cases. Is the backend running?'))
-      .finally(() => setLoaded(true));
-  }, []);
+      .then(res => { if (!stale) { setCases(res.data); setLoadError(''); } })
+      .catch(() => { if (!stale) setLoadError('Could not load the cases. Is the backend running?'); })
+      .finally(() => { if (!stale) setLoaded(true); });
+    return () => { stale = true; };
+  }, [location.key]);
 
   // The search looks in the name, the place and the description. Newest cases first.
   const words = search.trim().toLowerCase();
-  const shown = cases
+  // The case that was just saved always goes first (and is shown even if the list did not include it).
+  const all = saved && !cases.some(c => c.id === saved.id) ? [saved, ...cases] : cases;
+  const first = (c) => (saved && c.id === saved.id ? 1 : 0);
+  const shown = all
     .filter(c => `${c.fullName} ${c.lastSeenPlace || ''} ${c.description || ''}`.toLowerCase().includes(words))
-    .sort((a, b) => (b.dateReported || '').localeCompare(a.dateReported || ''));
+    .sort((a, b) => first(b) - first(a) || (b.dateReported || '').localeCompare(a.dateReported || ''));
 
   return (
     <Page title="Missing persons" lead="Search the cases, or report someone who is missing.">
+      {saved && <p className="success" role="status">Report saved. {saved.fullName} is at the top of the list.</p>}
       <Link className="btn btn-block" to="/missing-persons/report">Report a missing person</Link>
 
       <div className="field" style={{ marginTop: 20 }}>
@@ -42,7 +58,7 @@ function MissingPersons() {
 
       {loadError && <p className="error" role="alert">{loadError}</p>}
       {loaded && !loadError && shown.length === 0 && (
-        <p>{cases.length === 0 ? 'No missing person cases have been reported.' : 'No cases match your search.'}</p>
+        <p>{all.length === 0 ? 'No missing person cases have been reported.' : 'No cases match your search.'}</p>
       )}
 
       <ul className="case-list">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from './api';
 import Page from './Page';
@@ -14,6 +14,14 @@ function ReportMissingPerson() {
   });
   const [pin, setPin] = useState(null);
   const [problem, setProblem] = useState({ message: '', fields: {} });
+  const errorBox = useRef(null);
+  const [failures, setFailures] = useState(0);   // counts refused reports
+
+  // When a report is refused, bring the message into view (the form is long, so it may be off screen).
+  // This runs once per refused report, not while the person is typing the fixes.
+  useEffect(() => {
+    if (failures > 0) errorBox.current?.scrollIntoView({ block: 'center' });
+  }, [failures]);
 
   const edit = (name, value) => {
     setForm({ ...form, [name]: value });
@@ -24,7 +32,7 @@ function ReportMissingPerson() {
     e.preventDefault();
     setProblem({ message: '', fields: {} });
     try {
-      await api.post('/missing-persons', {
+      const res = await api.post('/missing-persons', {
         fullName: form.fullName,
         age: form.age ? parseInt(form.age, 10) : null,
         description: form.description,
@@ -33,8 +41,10 @@ function ReportMissingPerson() {
         lastSeenLatitude: pin ? pin.latitude : null,
         lastSeenLongitude: pin ? pin.longitude : null,
       });
-      navigate('/missing-persons');
+      // Go to the list and hand it the saved case: the list reloads, shows "Report saved" and puts this case first
+      navigate('/missing-persons', { state: { newCase: res.data, at: Date.now() } });
     } catch (err) {
+      setFailures(count => count + 1);
       const status = err.response?.status;
       if (status === 401 || status === 403) {
         setProblem({ message: 'Your login has expired. Please log out and log in again.', fields: {} });
@@ -44,6 +54,12 @@ function ReportMissingPerson() {
     }
   };
 
+  const FIELD_LABELS = {
+    fullName: 'Full name', age: 'Age', description: 'Description', lastSeenDateTime: 'Last seen (date and time)',
+    lastSeenPlace: 'Village, area or landmark', lastSeenLatitude: 'Map pin', lastSeenLongitude: 'Map pin',
+  };
+  const fieldProblems = Object.entries(problem.fields).filter(([, text]) => text);
+
   const pinProblem = problem.fields.lastSeenLatitude || problem.fields.lastSeenLongitude;
 
   return (
@@ -51,8 +67,6 @@ function ReportMissingPerson() {
       <p className="hint-box">In immediate danger, or a child is missing? Call <a href="tel:10111">10111</a> or <a href="tel:112">112</a> first.</p>
 
       <form onSubmit={handleSubmit} noValidate>
-        {problem.message && <p className="error" role="alert">{problem.message}</p>}
-
         <Field id="mp-name" label="Full name" value={form.fullName} error={problem.fields.fullName}
           onChange={e => edit('fullName', e.target.value)} />
         <Field id="mp-age" label="Age" hint="If you know it" inputMode="numeric"
@@ -70,6 +84,18 @@ function ReportMissingPerson() {
 
         <LocationPicker value={pin} onChange={setPin} placeText={form.lastSeenPlace} />
         {pinProblem && <p className="field-error" role="alert">{pinProblem}</p>}
+
+        {/* The reason the report was NOT saved, right next to the button that was pressed */}
+        {(problem.message || fieldProblems.length > 0) && (
+          <div className="error" role="alert" ref={errorBox}>
+            <p style={{ margin: 0 }}>{problem.message || 'The report was not saved. Please fix this:'}</p>
+            <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+              {fieldProblems.map(([name, text]) => (
+                <li key={name}><strong>{FIELD_LABELS[name] || name}:</strong> {text}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <button type="submit" className="btn-block" style={{ marginBottom: 10 }}>Send report</button>
         <button type="button" className="btn-light btn-block" onClick={() => navigate('/missing-persons')}>Cancel</button>
