@@ -4,7 +4,9 @@ import AboutSection from './AboutSection';
 
 // Everything the Login and Register pages share:
 // title + caption + picture, then the form (children), then the banner and About section.
-function AuthPage({ title, children }) {
+// compact = true leaves out the banner and About section (used for the short pages such as
+// "forgot password" and "verify email").
+function AuthPage({ title, compact, children }) {
   return (
     <div className="auth-page">
       <div className="auth-hero">
@@ -20,8 +22,8 @@ function AuthPage({ title, children }) {
         {children}
       </div>
 
-      <GbvBanner />
-      <AboutSection />
+      {!compact && <GbvBanner />}
+      {!compact && <AboutSection />}
     </div>
   );
 }

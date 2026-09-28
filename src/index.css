@@ -13,10 +13,13 @@
 
   /* Green = the Limpopo map outline */
   --green: #0a7d4f;
+  --green-dark: #0b4d2f;   /* text on green panels */
+  --green-soft: #e6f4ec;   /* light green background for success messages */
 
   /* Red = emergency only */
   --red: #b3261e;
   --red-dark: #8c1d18;
+  --red-soft: var(--red-soft);     /* light red background for errors and warnings */
 
   /* Text and backgrounds */
   --text: #1f1a24;          /* almost black, high contrast */
@@ -133,10 +136,63 @@ input:focus, select:focus, textarea:focus { border-color: var(--purple); }
 
 .error {
   color: var(--red-dark);
-  background: #fdecea;
+  background: var(--red-soft);
   border: 2px solid var(--red);
   border-radius: var(--radius);
   padding: 10px 14px;
   margin-bottom: 16px;
   font-weight: 600;
+}
+
+/* ---------- Field errors, success messages, password checklist ---------- */
+.field-error {
+  color: var(--red-dark);
+  font-weight: 600;
+  margin: 6px 0 0;
+}
+.field input[aria-invalid="true"] { border-color: var(--red); }
+
+.success {
+  color: var(--green-dark);
+  background: var(--green-soft);
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* Live password checklist: a tick appears (and the line turns green) when a rule is met */
+.checklist {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.checklist li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+}
+.checklist li.met { color: var(--green-dark); font-weight: 600; }
+.checklist .tick { width: 1.2em; text-align: center; }
+
+/* A small form inside a page (for example "Did not get the email?") */
+.side-form {
+  margin-top: 20px;
+  padding: 16px;
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  background: var(--purple-soft);
+}
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

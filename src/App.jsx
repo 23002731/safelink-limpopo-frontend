@@ -4,6 +4,9 @@ import 'leaflet/dist/leaflet.css';
 import api from './api';
 import Login from './Login';
 import Register from './Register';
+import ForgotPassword from './ForgotPassword';
+import ResetPassword from './ResetPassword';
+import VerifyEmail from './VerifyEmail';
 import ReportIncident from './ReportIncident';
 import MissingPersons from './MissingPersons';
 import Shell from './Shell';
@@ -19,7 +22,11 @@ const LIMPOPO_GREEN = '#0a7d4f';
 function App() {
   const [incidents, setIncidents] = useState([]);
   const [user, setUser] = useState(null);
-  const [showRegister, setShowRegister] = useState(false);
+  // Which page to show when not logged in: 'login', 'register' or 'forgot'.
+  // (The address /?forgot=1 opens the forgot-password page directly.)
+  const [view, setView] = useState(
+    () => new URLSearchParams(window.location.search).has('forgot') ? 'forgot' : 'login'
+  );
   const [showReportForm, setShowReportForm] = useState(false);
   const [showMissingPersons, setShowMissingPersons] = useState(false);
 
@@ -43,14 +50,26 @@ function App() {
     setUser(null);
   };
 
-  // Not logged in: show Login or Register. The Shell adds the footer and the
+  // The links in our emails open these two pages (see EmailService in the backend).
+  // They work whether or not the user is logged in.
+  const path = window.location.pathname;
+  if (path === '/verify-email') return <Shell scroll><VerifyEmail /></Shell>;
+  if (path === '/reset-password') return <Shell scroll><ResetPassword /></Shell>;
+
+  // Not logged in: show Login, Register or Forgot password. The Shell adds the footer and the
   // Emergency Help button, so both work before login.
   if (!user) {
     return (
       <Shell scroll>
-        {showRegister
-          ? <Register onRegister={setUser} switchToLogin={() => setShowRegister(false)} />
-          : <Login onLogin={setUser} switchToRegister={() => setShowRegister(true)} />}
+        {view === 'register' && <Register switchToLogin={() => setView('login')} />}
+        {view === 'forgot' && <ForgotPassword switchToLogin={() => setView('login')} />}
+        {view === 'login' && (
+          <Login
+            onLogin={setUser}
+            switchToRegister={() => setView('register')}
+            switchToForgot={() => setView('forgot')}
+          />
+        )}
       </Shell>
     );
   }
