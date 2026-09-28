@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import AwarenessCard from './AwarenessCard';
+import SosButton from './SosButton';
+import AlsoCall from './AlsoCall';
 import {
   URGENT_NUMBERS, OTHER_EMERGENCY_NUMBERS, GBV_NUMBERS, telLink,
 } from './emergencyNumbers';
@@ -70,6 +72,17 @@ function SafetyHub({ onClose }) {
       </div>
 
       <div className="hub-body">
+        {/* 0. SOS: emails the user's trusted contacts (needs a login) */}
+        <section className="hub-section sos-section" aria-labelledby="sos-title">
+          <h2 id="sos-title">Send an SOS to your trusted contacts</h2>
+          <p>
+            Emails the people you trust, with your location if you allow it. It does <strong>not</strong> call
+            the police or an ambulance. Add your contacts under "Trusted contacts" on the map page.
+          </p>
+          <SosButton variant="inline" />
+          <AlsoCall />
+        </section>
+
         {/* 1. Emergency numbers */}
         <section className="hub-section" aria-labelledby="emergency-title">
           <h2 id="emergency-title">In immediate danger? Call now</h2>

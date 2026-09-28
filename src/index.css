@@ -19,7 +19,7 @@
   /* Red = emergency only */
   --red: #b3261e;
   --red-dark: #8c1d18;
-  --red-soft: var(--red-soft);     /* light red background for errors and warnings */
+  --red-soft: #fdecea;             /* light red background for errors and warnings */
 
   /* Text and backgrounds */
   --text: #1f1a24;          /* almost black, high contrast */

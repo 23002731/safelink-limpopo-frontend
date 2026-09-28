@@ -9,6 +9,9 @@ import ResetPassword from './ResetPassword';
 import VerifyEmail from './VerifyEmail';
 import ReportIncident from './ReportIncident';
 import MissingPersons from './MissingPersons';
+import TrustedContacts from './TrustedContacts';
+import RemoveContact from './RemoveContact';
+import SosButton from './SosButton';
 import Shell from './Shell';
 import './App.css';
 
@@ -29,6 +32,7 @@ function App() {
   );
   const [showReportForm, setShowReportForm] = useState(false);
   const [showMissingPersons, setShowMissingPersons] = useState(false);
+  const [showContacts, setShowContacts] = useState(false);
 
   const fetchIncidents = () => {
     api.get('/incidents')
@@ -50,11 +54,12 @@ function App() {
     setUser(null);
   };
 
-  // The links in our emails open these two pages (see EmailService in the backend).
+  // The links in our emails open these pages (see EmailService in the backend).
   // They work whether or not the user is logged in.
   const path = window.location.pathname;
   if (path === '/verify-email') return <Shell scroll><VerifyEmail /></Shell>;
   if (path === '/reset-password') return <Shell scroll><ResetPassword /></Shell>;
+  if (path === '/remove-contact') return <Shell scroll><RemoveContact /></Shell>;
 
   // Not logged in: show Login, Register or Forgot password. The Shell adds the footer and the
   // Emergency Help button, so both work before login.
@@ -84,8 +89,12 @@ function App() {
           <span className="who">Logged in as <strong>{user.username}</strong> ({user.role})</span>
           <button onClick={() => setShowReportForm(true)}>+ Report Incident</button>
           <button onClick={() => setShowMissingPersons(true)}>Missing Persons</button>
+          <button onClick={() => setShowContacts(true)}>Trusted contacts</button>
           <button className="btn-light" onClick={handleLogout}>Logout</button>
         </div>
+
+        {/* The big SOS button: emails the user's trusted contacts (see SosButton) */}
+        <SosButton variant="floating" />
 
         <MapContainer
           center={DEFAULT_CENTER}
@@ -135,6 +144,9 @@ function App() {
         )}
         {showMissingPersons && (
           <MissingPersons onClose={() => setShowMissingPersons(false)} />
+        )}
+        {showContacts && (
+          <TrustedContacts onClose={() => setShowContacts(false)} />
         )}
       </div>
     </Shell>
