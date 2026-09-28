@@ -22,12 +22,13 @@ function ReportIncident() {
     e.preventDefault();
     setProblem({ message: '', fields: {} });
     try {
-      await api.post('/incidents', {
+      const res = await api.post('/incidents', {
         ...form,
         latitude: pin ? pin.latitude : null,
         longitude: pin ? pin.longitude : null,
       });
-      navigate('/', { state: { flash: 'Thank you. Your report was sent.' } });
+      // Go Home and hand it the saved incident: Home reloads, shows "Report saved" and puts it first
+      navigate('/', { state: { newIncident: res.data, at: Date.now() } });
     } catch (err) {
       const status = err.response?.status;
       if (status === 401 || status === 403) {

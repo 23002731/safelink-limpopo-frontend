@@ -456,3 +456,55 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 /* The coordinates: small and grey, and only after a pin exists */
 .coords { font-size: 0.85rem; color: #6b6474; margin: 0 0 8px; }
 .coords .link-button { font-size: 0.85rem; min-height: 36px; }
+
+/* ---------- Case page: status badges, timeline, waiting requests ---------- */
+.badge-pending { background: #fff4d6; color: #6b4a00; border-color: #b58100; }
+.badge-verified { background: var(--purple-soft); color: var(--purple-dark); border-color: var(--purple); }
+.badge-in_progress { background: #e3f0fb; color: #0b4a7a; border-color: #2b7bb9; }
+.badge-resolved { background: var(--green-soft); color: var(--green-dark); border-color: var(--green); }
+.badge-rejected { background: #eeeeee; color: #3f3f3f; border-color: #8a8a8a; }
+
+/* A vertical line with a dot for every step: reported, then every status change */
+.timeline { list-style: none; margin: 0 0 20px; padding: 0 0 0 20px; border-left: 4px solid var(--purple-border); }
+.timeline li { position: relative; display: flex; flex-direction: column; margin-bottom: 14px; padding-left: 12px; }
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -30px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--purple);
+  border: 3px solid var(--white);
+}
+.timeline small { color: var(--text-muted); }
+.timeline span { overflow-wrap: anywhere; }
+
+.request-list { list-style: none; margin: 0; padding: 0; }
+.request-list li { display: flex; flex-direction: column; margin-bottom: 10px; overflow-wrap: anywhere; }
+.request-list a { font-weight: 700; font-size: 1.1rem; }
+
+/* The Home page has the map, then the list, then more panels: keep them apart */
+.map-card + .panel { margin-top: 20px; }
+
+/* ---------- Statistics ---------- */
+.stats-block { border: 2px solid var(--purple-border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; background: var(--card); }
+.big-number { font-size: 2.6rem; font-weight: 800; color: var(--purple-dark); margin: 0 0 4px; line-height: 1.1; }
+/* Bars made of plain divs: label, a track with a coloured fill, and the number in words */
+.bars { margin-bottom: 14px; }
+.bar-row { display: grid; grid-template-columns: 1fr; gap: 2px; margin-bottom: 10px; }
+.bar-label { font-weight: 600; }
+.bar-track { display: block; background: var(--purple-soft); border-radius: 8px; height: 22px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--purple); border-radius: 8px; min-width: 6px; }
+.bar-value { font-weight: 700; color: var(--purple-dark); }
+@media (min-width: 640px) {
+  .bar-row { grid-template-columns: 220px 1fr 110px; align-items: center; gap: 10px; }
+  .bar-value { text-align: right; }
+}
+.stats-table { width: 100%; border-collapse: collapse; }
+.stats-table th, .stats-table td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--purple-border); }
+.stats-table thead th { border-top: 0; color: var(--purple-dark); }
+.stats-table tbody th { font-weight: 600; }
+/* Logged out there are two links: keep them side by side */
+.topnav nav.simple ul { flex-direction: row; }

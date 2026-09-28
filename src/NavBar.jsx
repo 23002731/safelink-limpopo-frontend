@@ -7,8 +7,8 @@ import { Link, NavLink } from 'react-router-dom';
 const quickExit = () => window.location.replace('https://www.google.com');
 
 // The top bar on every page.
-//   Logged in:  Home, Report, Missing persons, Trusted contacts, Safety Hub, Logout
-//   Logged out: only the Safety Hub (the emergency numbers must work before login)
+//   Logged in:  Home, Report, Missing persons, My reports, Trusted contacts, Statistics, Safety Hub, Logout
+//   Logged out: only the Safety Hub and Statistics (both are public; the emergency numbers must work before login)
 // On phones the links are hidden behind a "Menu" button. "Quick exit" is always visible.
 function NavBar({ loggedIn, onLogout }) {
   const [open, setOpen] = useState(false);
@@ -28,7 +28,9 @@ function NavBar({ loggedIn, onLogout }) {
           {loggedIn && item('/', 'Home', true)}
           {loggedIn && item('/report', 'Report')}
           {loggedIn && item('/missing-persons', 'Missing persons')}
+          {loggedIn && item('/my-reports', 'My reports')}
           {loggedIn && item('/contacts', 'Trusted contacts')}
+          {item('/statistics', 'Statistics')}
           {item('/safety-hub', 'Safety Hub')}
           {loggedIn && (
             <li><button type="button" className="nav-logout btn-light" onClick={() => { close(); onLogout(); }}>Logout</button></li>

@@ -12,6 +12,9 @@ import MissingPersons from './MissingPersons';
 import ReportMissingPerson from './ReportMissingPerson';
 import TrustedContacts from './TrustedContacts';
 import SafetyHub from './SafetyHub';
+import Statistics from './Statistics';
+import MyReports from './MyReports';
+import CasePage from './CasePage';
 import Shell from './Shell';
 import './App.css';
 
@@ -62,6 +65,8 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/remove-contact" element={<RemoveContact />} />
           <Route path="/safety-hub" element={<SafetyHub />} />
+          {/* The statistics are public: numbers only */}
+          <Route path="/statistics" element={<Statistics />} />
 
           {user ? (
             <>
@@ -69,6 +74,9 @@ function App() {
               <Route path="/report" element={<ReportIncident />} />
               <Route path="/missing-persons" element={<MissingPersons />} />
               <Route path="/missing-persons/report" element={<ReportMissingPerson />} />
+              <Route path="/missing-persons/:id" element={<CasePage kind="missing" user={user} />} />
+              <Route path="/incidents/:id" element={<CasePage kind="incident" user={user} />} />
+              <Route path="/my-reports" element={<MyReports />} />
               <Route path="/contacts" element={<TrustedContacts />} />
             </>
           ) : (

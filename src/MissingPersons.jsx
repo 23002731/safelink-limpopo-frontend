@@ -2,14 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api from './api';
 import Page from './Page';
+import { MISSING_STATUS_TEXT as STATUS_TEXT, justSaved } from './statusText';
 
 // The status is shown as a coloured badge AND as words, so colour is never the only clue.
-const STATUS_TEXT = {
-  MISSING: 'Missing',
-  FOUND_SAFE: 'Found safe',
-  FOUND_DECEASED: 'Found deceased',
-  CLOSED: 'Closed',
-};
+// A closed case is shown as "Case closed" (never as "deceased").
 
 // The "Missing persons" page: search box, a card for every case, and a button to report a new one.
 function MissingPersons() {
@@ -21,13 +17,12 @@ function MissingPersons() {
 
   // The report page sends us here with the case it just saved ({newCase, at}).
   // We show "Report saved" only for a few seconds after that, so a page refresh later does not show it again.
-  const [saved] = useState(() => {
-    const state = location.state;
-    return state?.newCase && Date.now() - state.at < 15000 ? state.newCase : null;
-  });
+  const [saved] = useState(() => justSaved(location, 'newCase'));
 
   // Load the list EVERY time the page is opened. location.key is new on every visit (also when the
   // "Missing persons" link is clicked again while already on this page), so the list is never stale.
+  // The Refresh button changes refreshCount, which loads the list again.
+  const [refreshCount, setRefreshCount] = useState(0);
   useEffect(() => {
     let stale = false;   // ignore an answer that arrives after we have already asked again
     api.get('/missing-persons')
@@ -35,7 +30,7 @@ function MissingPersons() {
       .catch(() => { if (!stale) setLoadError('Could not load the cases. Is the backend running?'); })
       .finally(() => { if (!stale) setLoaded(true); });
     return () => { stale = true; };
-  }, [location.key]);
+  }, [location.key, refreshCount]);
 
   // The search looks in the name, the place and the description. Newest cases first.
   const words = search.trim().toLowerCase();
@@ -50,6 +45,8 @@ function MissingPersons() {
     <Page title="Missing persons" lead="Search the cases, or report someone who is missing.">
       {saved && <p className="success" role="status">Report saved. {saved.fullName} is at the top of the list.</p>}
       <Link className="btn btn-block" to="/missing-persons/report">Report a missing person</Link>
+      <button type="button" className="btn-light btn-block" style={{ marginTop: 10 }}
+        onClick={() => setRefreshCount(count => count + 1)}>Refresh the list</button>
 
       <div className="field" style={{ marginTop: 20 }}>
         <label htmlFor="mp-search">Search by name or place</label>
@@ -70,7 +67,8 @@ function MissingPersons() {
               <strong>Last seen:</strong> {c.lastSeenPlace || 'Place not given'}<br />
               <small>{new Date(c.lastSeenDateTime).toLocaleString('en-ZA')}</small>
             </p>
-            {c.description && <p style={{ marginBottom: 0 }}>{c.description}</p>}
+            {c.description && <p>{c.description}</p>}
+            <Link className="btn btn-light btn-block" to={`/missing-persons/${c.id}`}>View case and timeline</Link>
           </li>
         ))}
       </ul>

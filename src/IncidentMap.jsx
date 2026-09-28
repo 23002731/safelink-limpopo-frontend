@@ -1,7 +1,9 @@
 import { MapContainer, TileLayer, Marker, Popup, Rectangle, ZoomControl } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './leafletIcons';
+import { Link } from 'react-router-dom';
 import api from './api';
+import { INCIDENT_STATUS_TEXT, INCIDENT_TYPE_TEXT } from './statusText';
 import { DEFAULT_CENTER, LIMPOPO_BOUNDS, LIMPOPO_GREEN } from './geo';
 
 // The Limpopo map with a marker for every incident that has a map position.
@@ -29,10 +31,11 @@ function IncidentMap({ incidents, isModerator, onChanged }) {
         .map(incident => (
           <Marker key={incident.id} position={[incident.latitude, incident.longitude]}>
             <Popup>
-              <strong>{incident.incidentType}</strong><br />
+              <strong>{INCIDENT_TYPE_TEXT[incident.incidentType] || incident.incidentType}</strong><br />
               {incident.locationText && <>{incident.locationText}<br /></>}
               {incident.description}<br />
-              <em>Status: {incident.status}</em>
+              <em>Status: {INCIDENT_STATUS_TEXT[incident.status] || incident.status}</em><br />
+              <Link to={`/incidents/${incident.id}`}>Details and timeline</Link>
               {isModerator && incident.status === 'PENDING' && (
                 <div>
                   <button
