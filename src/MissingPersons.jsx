@@ -1,101 +1,64 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from './api';
+import Page from './Page';
 
-function MissingPersons({ onClose }) {
+// The status is shown as a coloured badge AND as words, so colour is never the only clue.
+const STATUS_TEXT = {
+  MISSING: 'Missing',
+  FOUND_SAFE: 'Found safe',
+  FOUND_DECEASED: 'Found deceased',
+  CLOSED: 'Closed',
+};
+
+// The "Missing persons" page: search box, a card for every case, and a button to report a new one.
+function MissingPersons() {
   const [cases, setCases] = useState([]);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({
-    fullName: '', age: '', description: '',
-    lastSeenLatitude: '', lastSeenLongitude: '', lastSeenDateTime: ''
-  });
-  const [error, setError] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [search, setSearch] = useState('');
 
-  const fetchCases = () => {
-    api.get('/missing-persons').then(res => setCases(res.data)).catch(console.error);
-  };
+  useEffect(() => {
+    api.get('/missing-persons')
+      .then(res => setCases(res.data))
+      .catch(() => setLoadError('Could not load the cases. Is the backend running?'))
+      .finally(() => setLoaded(true));
+  }, []);
 
-  useEffect(() => { fetchCases(); }, []);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    try {
-      await api.post('/missing-persons', {
-        fullName: form.fullName,
-        age: form.age ? parseInt(form.age) : null,
-        description: form.description,
-        lastSeenLatitude: form.lastSeenLatitude ? parseFloat(form.lastSeenLatitude) : null,
-        lastSeenLongitude: form.lastSeenLongitude ? parseFloat(form.lastSeenLongitude) : null,
-        lastSeenDateTime: form.lastSeenDateTime,
-      });
-      fetchCases();
-      setShowForm(false);
-      setForm({ fullName: '', age: '', description: '', lastSeenLatitude: '', lastSeenLongitude: '', lastSeenDateTime: '' });
-    } catch (err) {
-      setError('Failed to submit. Check all required fields are filled correctly.');
-    }
-  };
+  // The search looks in the name, the place and the description. Newest cases first.
+  const words = search.trim().toLowerCase();
+  const shown = cases
+    .filter(c => `${c.fullName} ${c.lastSeenPlace || ''} ${c.description || ''}`.toLowerCase().includes(words))
+    .sort((a, b) => (b.dateReported || '').localeCompare(a.dateReported || ''));
 
   return (
-    <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="missing-title">
-        <h2 id="missing-title">Missing persons</h2>
-        <button className={showForm ? 'btn-light' : ''} onClick={() => setShowForm(!showForm)} style={{ marginBottom: 15 }}>
-          {showForm ? 'Cancel' : '+ Report a missing person'}
-        </button>
+    <Page title="Missing persons" lead="Search the cases, or report someone who is missing.">
+      <Link className="btn btn-block" to="/missing-persons/report">Report a missing person</Link>
 
-        {showForm && (
-          <form onSubmit={handleSubmit} className="modal-form">
-            {error && <p className="error" role="alert">{error}</p>}
-            <div className="field">
-              <label htmlFor="mp-name">Full name</label>
-              <input id="mp-name" value={form.fullName}
-                onChange={e => setForm({ ...form, fullName: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="mp-age">Age</label>
-              <span className="hint">If you know it</span>
-              <input id="mp-age" inputMode="numeric" value={form.age}
-                onChange={e => setForm({ ...form, age: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="mp-description">Description</label>
-              <span className="hint">Clothing, height, anything that helps</span>
-              <textarea id="mp-description" value={form.description}
-                onChange={e => setForm({ ...form, description: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="mp-lat">Last seen latitude</label>
-              <input id="mp-lat" inputMode="decimal" value={form.lastSeenLatitude}
-                onChange={e => setForm({ ...form, lastSeenLatitude: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="mp-lng">Last seen longitude</label>
-              <input id="mp-lng" inputMode="decimal" value={form.lastSeenLongitude}
-                onChange={e => setForm({ ...form, lastSeenLongitude: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="mp-when">Last seen (date and time)</label>
-              <input id="mp-when" type="datetime-local" value={form.lastSeenDateTime}
-                onChange={e => setForm({ ...form, lastSeenDateTime: e.target.value })} />
-            </div>
-            <button type="submit" className="btn-block">Submit</button>
-          </form>
-        )}
-
-        <div>
-          {cases.map(c => (
-            <div key={c.id} className="case-card">
-              <strong>{c.fullName}</strong> {c.age && `(${c.age})`} — <em>{c.status}</em>
-              <p style={{ margin: '5px 0' }}>{c.description}</p>
-              <small>Last seen: {c.lastSeenDateTime}</small>
-            </div>
-          ))}
-        </div>
-
-        <button className="btn-light btn-block" onClick={onClose} style={{ marginTop: 15 }}>Close</button>
+      <div className="field" style={{ marginTop: 20 }}>
+        <label htmlFor="mp-search">Search by name or place</label>
+        <input id="mp-search" type="search" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
-    </div>
+
+      {loadError && <p className="error" role="alert">{loadError}</p>}
+      {loaded && !loadError && shown.length === 0 && (
+        <p>{cases.length === 0 ? 'No missing person cases have been reported.' : 'No cases match your search.'}</p>
+      )}
+
+      <ul className="case-list">
+        {shown.map(c => (
+          <li key={c.id} className="case-card">
+            <h2>{c.fullName}{c.age != null && ` (${c.age})`}</h2>
+            <span className={`badge badge-${c.status.toLowerCase()}`}>{STATUS_TEXT[c.status] || c.status}</span>
+            <p style={{ marginTop: 10 }}>
+              <strong>Last seen:</strong> {c.lastSeenPlace || 'Place not given'}<br />
+              <small>{new Date(c.lastSeenDateTime).toLocaleString('en-ZA')}</small>
+            </p>
+            {c.description && <p style={{ marginBottom: 0 }}>{c.description}</p>}
+          </li>
+        ))}
+      </ul>
+    </Page>
   );
 }
 

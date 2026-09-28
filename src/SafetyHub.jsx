@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import Page from './Page';
 import AwarenessCard from './AwarenessCard';
 import SosButton from './SosButton';
 import AlsoCall from './AlsoCall';
@@ -55,29 +55,17 @@ function CallButton({ name, number, note, urgent }) {
   );
 }
 
-// Full-screen Safety Hub. Works before login (it needs no data from the server).
-function SafetyHub({ onClose }) {
-  // Pressing the Escape key closes the Safety Hub
-  useEffect(() => {
-    const closeOnEscape = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [onClose]);
-
+// The Safety Hub page. Works before login (it needs no data from the server).
+function SafetyHub() {
   return (
-    <div className="hub" role="dialog" aria-modal="true" aria-labelledby="hub-title">
-      <div className="hub-header">
-        <h2 id="hub-title">Safety Hub</h2>
-        <button className="btn-light" onClick={onClose}>Close</button>
-      </div>
-
-      <div className="hub-body">
+    <Page wide title="Safety Hub" lead="Emergency numbers, help for gender-based violence, and safety tips.">
+      <div>
         {/* 0. SOS: emails the user's trusted contacts (needs a login) */}
         <section className="hub-section sos-section" aria-labelledby="sos-title">
           <h2 id="sos-title">Send an SOS to your trusted contacts</h2>
           <p>
             Emails the people you trust, with your location if you allow it. It does <strong>not</strong> call
-            the police or an ambulance. Add your contacts under "Trusted contacts" on the map page.
+            the police or an ambulance. Add your contacts on the "Trusted contacts" page.
           </p>
           <SosButton variant="inline" />
           <AlsoCall />
@@ -119,9 +107,8 @@ function SafetyHub({ onClose }) {
           </ul>
         </section>
 
-        <button className="btn-block" onClick={onClose}>Close Safety Hub</button>
       </div>
-    </div>
+    </Page>
   );
 }
 

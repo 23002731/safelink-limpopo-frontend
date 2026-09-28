@@ -1,25 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import NavBar from './NavBar';
 import Footer from './Footer';
-import SafetyHub from './SafetyHub';
 
-// The frame around every page (login, register and the map):
-//   [ main area + Emergency Help button ]
-//   [ footer with emergency numbers     ]
-// `scroll` = true for normal pages that may be taller than the screen (login/register).
-// `scroll` = false for the map, which must fill the space exactly.
-function Shell({ scroll, children }) {
-  const [showHub, setShowHub] = useState(false);
+// The frame around EVERY page:
+//   [ navigation bar, with Quick exit       ]
+//   [ the page (scrolls) + Emergency Help   ]
+//   [ footer with emergency numbers         ]
+// <Outlet /> is where react-router puts the page for the current address.
+function Shell({ user, onLogout }) {
+  const { pathname } = useLocation();
+  const mainRef = useRef(null);
+
+  // A new page starts at the top
+  useEffect(() => { mainRef.current?.scrollTo(0, 0); }, [pathname]);
 
   return (
     <div className="shell">
+      <NavBar loggedIn={!!user} onLogout={onLogout} />
       <div className="shell-main">
-        <div className={scroll ? 'shell-scroll' : 'shell-fill'}>{children}</div>
-        <button className="btn-red emergency-btn" onClick={() => setShowHub(true)}>
-          Emergency Help
-        </button>
+        <main className="shell-scroll" ref={mainRef}>
+          <Outlet />
+        </main>
+        {/* On the Safety Hub itself the button would only point at the page you are on */}
+        {pathname !== '/safety-hub' && (
+          <Link className="btn btn-red emergency-btn" to="/safety-hub">Emergency Help</Link>
+        )}
       </div>
       <Footer />
-      {showHub && <SafetyHub onClose={() => setShowHub(false)} />}
     </div>
   );
 }

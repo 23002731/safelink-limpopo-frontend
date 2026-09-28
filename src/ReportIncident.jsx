@@ -1,77 +1,82 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from './api';
+import Page from './Page';
+import Field from './Field';
+import LocationPicker from './LocationPicker';
+import { readApiError } from './apiErrors';
 
-function ReportIncident({ onCreated, onClose }) {
-  const [form, setForm] = useState({
-    incidentType: 'CRIME',
-    description: '',
-    latitude: '',
-    longitude: '',
-  });
-  const [error, setError] = useState('');
+// The "Report an incident" page. Only the place in words is required; the map pin is optional.
+function ReportIncident() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ incidentType: 'CRIME', description: '', locationText: '' });
+  const [pin, setPin] = useState(null);                       // {latitude, longitude} or null
+  const [problem, setProblem] = useState({ message: '', fields: {} });
+
+  const edit = (name, value) => {
+    setForm({ ...form, [name]: value });
+    setProblem({ ...problem, fields: { ...problem.fields, [name]: '' } });   // the user is fixing this field
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setProblem({ message: '', fields: {} });
     try {
       await api.post('/incidents', {
-        incidentType: form.incidentType,
-        description: form.description,
-        latitude: form.latitude ? parseFloat(form.latitude) : null,
-        longitude: form.longitude ? parseFloat(form.longitude) : null,
+        ...form,
+        latitude: pin ? pin.latitude : null,
+        longitude: pin ? pin.longitude : null,
       });
-      onCreated();
-      onClose();
+      navigate('/', { state: { flash: 'Thank you. Your report was sent.' } });
     } catch (err) {
       const status = err.response?.status;
-      if (status === 400) setError('Check the description (10-2000 characters) and the coordinates.');
-      else if (status === 401 || status === 403) setError('Session expired. Please log out and log in again.');
-      else setError('Could not reach the server. Is the backend running?');
+      if (status === 401 || status === 403) {
+        setProblem({ message: 'Your login has expired. Please log out and log in again.', fields: {} });
+      } else {
+        setProblem(readApiError(err));
+      }
     }
   };
 
   return (
-    <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
-        <h2 id="report-title">Report an incident</h2>
-        <p>In immediate danger? Call 10111 or 112 first.</p>
-        {error && <p className="error" role="alert">{error}</p>}
-        <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="incident-type">What happened?</label>
-            <select id="incident-type" value={form.incidentType}
-              onChange={e => setForm({ ...form, incidentType: e.target.value })}>
-              <option value="CRIME">Crime</option>
-              <option value="MISSING_PERSON">Missing Person</option>
-              <option value="SUSPICIOUS_ACTIVITY">Suspicious Activity</option>
-              <option value="ACCIDENT">Accident</option>
-              <option value="EMERGENCY">Emergency</option>
-              <option value="OTHER">Other</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="incident-description">Description</label>
-            <span className="hint">At least 10 characters</span>
-            <textarea id="incident-description" value={form.description}
-              onChange={e => setForm({ ...form, description: e.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor="incident-lat">Latitude</label>
-            <span className="hint">For example -22.9750</span>
-            <input id="incident-lat" inputMode="decimal" value={form.latitude}
-              onChange={e => setForm({ ...form, latitude: e.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor="incident-lng">Longitude</label>
-            <span className="hint">For example 30.4850</span>
-            <input id="incident-lng" inputMode="decimal" value={form.longitude}
-              onChange={e => setForm({ ...form, longitude: e.target.value })} />
-          </div>
-          <button type="submit" className="btn-block" style={{ marginBottom: 10 }}>Submit report</button>
-          <button type="button" className="btn-light btn-block" onClick={onClose}>Cancel</button>
-        </form>
-      </div>
-    </div>
+    <Page title="Report an incident" lead="Tell the community what happened and where.">
+      <p className="hint-box">In immediate danger? Call <a href="tel:10111">10111</a> or <a href="tel:112">112</a> first.</p>
+
+      <form onSubmit={handleSubmit} noValidate>
+        {problem.message && <p className="error" role="alert">{problem.message}</p>}
+
+        <div className="field">
+          <label htmlFor="incident-type">What happened?</label>
+          <select id="incident-type" value={form.incidentType}
+            onChange={e => edit('incidentType', e.target.value)}>
+            <option value="CRIME">Crime</option>
+            <option value="MISSING_PERSON">Missing Person</option>
+            <option value="SUSPICIOUS_ACTIVITY">Suspicious Activity</option>
+            <option value="ACCIDENT">Accident</option>
+            <option value="EMERGENCY">Emergency</option>
+            <option value="OTHER">Other</option>
+          </select>
+          {problem.fields.incidentType && <p className="field-error" role="alert">{problem.fields.incidentType}</p>}
+        </div>
+
+        <Field id="incident-description" as="textarea" label="Description" hint="At least 10 characters"
+          value={form.description} error={problem.fields.description}
+          onChange={e => edit('description', e.target.value)} />
+
+        <Field id="incident-place" label="Village, area or landmark"
+          hint="For example: near the taxi rank in Seshego" maxLength={200}
+          value={form.locationText} error={problem.fields.locationText}
+          onChange={e => edit('locationText', e.target.value)} />
+
+        <LocationPicker value={pin} onChange={setPin} placeText={form.locationText} />
+        {(problem.fields.latitude || problem.fields.longitude) && (
+          <p className="field-error" role="alert">{problem.fields.latitude || problem.fields.longitude}</p>
+        )}
+
+        <button type="submit" className="btn-block" style={{ marginBottom: 10 }}>Send report</button>
+        <button type="button" className="btn-light btn-block" onClick={() => navigate('/')}>Cancel</button>
+      </form>
+    </Page>
   );
 }
 

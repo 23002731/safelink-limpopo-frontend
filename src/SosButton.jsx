@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from './api';
 import AlsoCall from './AlsoCall';
+import Icon from './Icon';
 import SendByPhone from './SendByPhone';
 import { sosText, sosErrorText } from './sosMessage';
 
@@ -8,8 +9,8 @@ import { sosText, sosErrorText } from './sosMessage';
 const COUNTDOWN_SECONDS = 5;
 const LOCATION_WAIT_MS = 15000;
 
-// The big red SOS button (used on the map page and in the Safety Hub).
-//   variant = 'floating' (on the map)  or  'inline' (in the Safety Hub, with a message box)
+// The big red SOS button (used on the Home page and in the Safety Hub).
+//   variant = 'card' (the big red card on the Home page)  or  'inline' (in the Safety Hub, with a message box)
 // Pressing it opens the SosDialog, which starts the 5-second countdown.
 function SosButton({ variant }) {
   const [open, setOpen] = useState(false);
@@ -25,10 +26,19 @@ function SosButton({ variant }) {
             onChange={(e) => setMessage(e.target.value)} />
         </div>
       )}
-      <button className={`btn-red sos-btn sos-${variant}`} onClick={() => setOpen(true)}>
-        SOS
-        <span className="sos-sub">Tell my trusted contacts</span>
-      </button>
+      {variant === 'card' ? (
+        // The most prominent card on the Home page (same shape as the other action cards)
+        <button className="action-card sos-card" onClick={() => setOpen(true)}>
+          <Icon name="alert" />
+          <span className="action-title">SOS</span>
+          <span className="action-hint">Tell my trusted contacts</span>
+        </button>
+      ) : (
+        <button className="btn-red sos-btn sos-inline" onClick={() => setOpen(true)}>
+          SOS
+          <span className="sos-sub">Tell my trusted contacts</span>
+        </button>
+      )}
       {open && <SosDialog message={message.trim()} onClose={() => setOpen(false)} />}
     </>
   );

@@ -35,7 +35,7 @@ function ResetPassword() {
     return (
       <AuthPage title="Choose a new password" compact>
         <p className="error" role="alert">This page needs the link from your email. Please open the link again, or ask for a new one.</p>
-        <a className="btn btn-block" href="/?forgot=1">Ask for a new link</a>
+        <a className="btn btn-block" href="/forgot-password">Ask for a new link</a>
       </AuthPage>
     );
   }
@@ -62,7 +62,7 @@ function ResetPassword() {
         <button type="submit" className="btn-block">Change password</button>
       </form>
       {/* If the link is old or already used, the error above is shown and this lets them start again */}
-      {error && <p style={{ marginTop: 12, marginBottom: 0 }}><a href="/?forgot=1">Ask for a new link</a></p>}
+      {error && <p style={{ marginTop: 12, marginBottom: 0 }}><a href="/forgot-password">Ask for a new link</a></p>}
     </AuthPage>
   );
 }

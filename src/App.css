@@ -17,12 +17,12 @@
   min-height: 0;            /* lets the main area shrink instead of pushing the footer out */
   position: relative;
 }
-.shell-scroll,              /* login / register: scrolls if the content is tall */
-.shell-fill {               /* map page: fills the space exactly */
+.shell-scroll {
   position: absolute;
   inset: 0;
+  overflow-y: auto;
+  padding-bottom: 90px;     /* room for the Emergency Help button */
 }
-.shell-scroll { overflow-y: auto; padding-bottom: 90px; /* room for the Emergency Help button */ }
 
 /* ---------- Emergency Help button ----------
    Sits inside the main area, bottom-left, so it is always just above the footer.
@@ -77,25 +77,6 @@
   .footer a strong { margin-left: 0; font-size: 1.05rem; }
 }
 
-/* ---------- Map page top bar ---------- */
-.map-page { position: relative; height: 100%; }
-.topbar {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 1000;
-  max-width: calc(100% - 20px);
-  background: var(--card);
-  border: 2px solid var(--purple-border);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-}
-.topbar h2 { margin: 0; font-size: 1.25rem; }
-.topbar .who { font-size: 0.95rem; }
 
 /* ---------- Pop-up windows (report forms, missing persons) ---------- */
 .modal-backdrop {
@@ -188,28 +169,7 @@
   margin: 16px 0 0;
 }
 
-/* ---------- Safety Hub (full-screen) ---------- */
-.hub {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;            /* above everything, including pop-up windows */
-  background: var(--bg);
-  overflow-y: auto;
-}
-.hub-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--card);
-  border-bottom: 2px solid var(--purple-border);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.hub-header h2 { margin: 0; }
-.hub-body { max-width: 900px; margin: 0 auto; padding: 16px; }
+/* ---------- Safety Hub sections ---------- */
 .hub-section { margin-bottom: 32px; }
 .hub-section.gbv {
   background: var(--purple-soft);
@@ -287,18 +247,10 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .sos-btn .sos-sub { font-size: 0.85rem; font-weight: 600; }
-/* On the map: big, bottom-left, just above the Emergency Help button */
-.sos-floating {
-  position: absolute;
-  left: 12px;
-  bottom: 76px;
-  z-index: 1100;
-  width: 150px;
-}
 /* In the Safety Hub: full width */
 .sos-inline { width: 100%; margin-bottom: 12px; }
 
-.sos-backdrop { z-index: 4000; }   /* above the Safety Hub (3000) */
+.sos-backdrop { z-index: 4000; }   /* above the navigation bar (2500) */
 .sos-dialog { text-align: center; }
 .sos-dialog h2 { text-align: center; }
 .sos-count { font-size: 5rem; font-weight: 800; line-height: 1.1; color: var(--red-dark); margin: 0 0 8px; }
@@ -345,3 +297,162 @@
 .history-list { padding-left: 20px; margin: 0 0 12px; }
 .history-list li { margin-bottom: 6px; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Navigation bar (every page) ---------- */
+.topnav {
+  position: relative;
+  z-index: 2500;            /* above the maps; below the SOS pop-up */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  background: var(--card);
+  border-bottom: 2px solid var(--purple-border);
+}
+.brand { font-size: 1.25rem; font-weight: 800; color: var(--purple-dark); text-decoration: none; }
+.topnav nav { flex: 1; }
+.topnav nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.topnav nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.topnav nav a:hover { background: var(--purple-soft); }
+/* The page you are on */
+.topnav nav a.active { background: var(--purple-soft); color: var(--purple-dark); box-shadow: inset 0 -3px 0 var(--purple); }
+.menu-toggle { display: none; }
+/* Quick exit: dark, so it is easy to find and never mistaken for a normal button */
+.btn-quit { background: #1f1a24; border-color: #1f1a24; color: var(--white); }
+.btn-quit:hover { background: #000; border-color: #000; }
+
+/* On phones and small tablets the links hide behind the Menu button */
+@media (max-width: 1000px) {
+  .brand { flex: 1; }
+  .menu-toggle { display: inline-flex; }
+  .topnav nav { display: none; order: 5; flex-basis: 100%; }
+  .topnav nav.open {
+    display: block;
+    position: absolute;     /* opens over the page instead of pushing it down */
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px 12px 12px;
+    background: var(--card);
+    border-bottom: 2px solid var(--purple-border);
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.25);
+  }
+  /* Logged out there is only one link, so it stays visible (no Menu button needed) */
+  .topnav nav.simple { display: block; order: 0; flex: 0 0 auto; }
+  .topnav nav ul { flex-direction: column; }
+  .topnav nav a, .nav-logout { width: 100%; }
+  .topnav nav.simple a { width: auto; }
+}
+
+/* ---------- Pages ---------- */
+.page { max-width: 720px; margin: 0 auto; padding: 20px 16px; }
+.page-wide { max-width: 960px; }
+.lead { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 20px; }
+.hint-box {
+  background: var(--red-soft);
+  border-left: 6px solid var(--red);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.field .label { display: block; font-weight: 600; margin-bottom: 4px; }
+
+/* ---------- Home: action cards, danger line, map ---------- */
+.cards-grid {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);   /* 2 columns on phones */
+  gap: 12px;
+}
+.cards-grid li { display: flex; }
+.action-wide { grid-column: 1 / -1; }      /* the SOS card takes a full row */
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 130px;
+  padding: 14px;
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.action-card:hover { background: var(--purple-soft); border-color: var(--purple); color: var(--text); }
+.action-card svg { color: var(--purple); }
+.action-title { font-size: 1.2rem; font-weight: 800; color: var(--purple-dark); }
+.action-hint { font-size: 0.95rem; font-weight: 400; color: var(--text-muted); }
+/* SOS: red and bigger, the most prominent card */
+.sos-card { min-height: 150px; background: var(--red); border-color: var(--red); }
+.sos-card:hover { background: var(--red-dark); border-color: var(--red-dark); }
+.sos-card svg, .sos-card .action-title, .sos-card .action-hint { color: var(--white); }
+.sos-card svg { width: 44px; height: 44px; }
+.sos-card .action-title { font-size: 2rem; }
+.sos-card .action-hint { font-size: 1.05rem; }
+@media (min-width: 700px) {
+  .cards-grid { grid-template-columns: repeat(4, 1fr); }   /* 4 across on wider screens */
+}
+
+.danger-line { font-size: 1.15rem; font-weight: 700; text-align: center; margin: 8px 0 20px; }
+.danger-line a { display: inline-block; padding: 8px 6px; font-size: 1.4rem; color: var(--red-dark); }
+
+.map-card {
+  background: var(--card);
+  border: 2px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+}
+.map-box {
+  height: 60vh;             /* about 60 percent of the screen on phones */
+  height: 60dvh;
+  min-height: 320px;
+  max-height: 560px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* ---------- Missing persons ---------- */
+.case-list { list-style: none; margin: 0; padding: 0; }
+.case-card h2 { margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 2px solid;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.badge-missing { background: var(--red-soft); color: var(--red-dark); border-color: var(--red); }
+.badge-found_safe { background: var(--green-soft); color: var(--green-dark); border-color: var(--green); }
+.badge-found_deceased { background: #ece9f1; color: #33293d; border-color: #6b5f78; }
+.badge-closed { background: #eeeeee; color: #3f3f3f; border-color: #8a8a8a; }
+
+/* ---------- Location picker ---------- */
+.picker-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+.picker-buttons button { flex: 1 1 200px; }
+.picker-map {
+  height: 300px;
+  margin: 8px 0;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+/* The coordinates: small and grey, and only after a pin exists */
+.coords { font-size: 0.85rem; color: #6b6474; margin: 0 0 8px; }
+.coords .link-button { font-size: 0.85rem; min-height: 36px; }
