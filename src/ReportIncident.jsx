@@ -23,8 +23,11 @@ function ReportIncident({ onCreated, onClose }) {
       onCreated();
       onClose();
     } catch (err) {
-      setError('Failed to submit. Description must be 10-2000 characters.');
-    }
+  const status = err.response?.status;
+  if (status === 400) setError('Check the description (10-2000 characters) and the coordinates.');
+  else if (status === 401 || status === 403) setError('Session expired. Please log out and log in again.');
+  else setError('Could not reach the server. Is the backend running?');
+}
   };
 
   return (
