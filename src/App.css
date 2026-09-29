@@ -24,19 +24,6 @@
   padding-bottom: 90px;     /* room for the Emergency Help button */
 }
 
-/* ---------- Demo banner: always visible at the top, never closed ---------- */
-.demo-banner {
-  flex: none;               /* keeps its own height, the main area gets what is left */
-  background: #fff3bf;
-  color: #3d2f00;
-  border-bottom: 2px solid #e0a800;
-  padding: 8px 12px;
-  font-size: 1rem;          /* large, readable text */
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: center;
-}
-
 /* ---------- Emergency Help button ----------
    Sits inside the main area, bottom-left, so it is always just above the footer.
    (Leaflet's zoom control and attribution are bottom-right.) */

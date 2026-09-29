@@ -2,10 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import NavBar from './NavBar';
 import Footer from './Footer';
-import DemoBanner from './DemoBanner';
 
 // The frame around EVERY page:
-//   [ demo banner (always visible)          ]
 //   [ navigation bar, with Quick exit       ]
 //   [ the page (scrolls) + Emergency Help   ]
 //   [ footer with emergency numbers         ]
@@ -19,7 +17,6 @@ function Shell({ user, onLogout }) {
 
   return (
     <div className="shell">
-      <DemoBanner />
       <NavBar loggedIn={!!user} role={user?.role} onLogout={onLogout} />
       <div className="shell-main">
         <main className="shell-scroll" ref={mainRef}>
